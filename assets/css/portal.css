@@ -1,0 +1,342 @@
+/*
+ * portal.css — Gaya situs publik template Web Portal
+ *
+ * Cara kerja dengan JS (portal.js):
+ * - Tag <html> memakai atribut data-bs-theme="light|dark" (dark mode Bootstrap 5.3).
+ * - Atribut data-color-theme="blue|purple|..." mengaktifkan blok [data-color-theme="..."] di bawah;
+ *   variabel --bs-primary dll. dioverride sehingga seluruh tema Bootstrap mengikuti warna pilihan.
+ *
+ * Istilah untuk mahasiswa:
+ * - Custom properties / variabel CSS: --nama-nilai, dipakai dengan var(--nama).
+ * - Selector atribut: [data-xxx="nilai"] memilih elemen yang punya atribut tersebut.
+ * - Pseudo-elemen ::before: menambahkan "kotak" dekoratif tanpa HTML ekstra.
+ * - @keyframes + animation: animasi berulang (skeleton loader, titik hero).
+ */
+
+/* =============================================================================
+   DASAR: jarak tubuh, ikon fitur, tema warna, titik palet di dropdown
+   ============================================================================= */
+
+/* Navbar fixed-top; padding-top agar konten tidak tertutup (sedikit buffer untuk .portal-site-navbar) */
+body { padding-top: 3.75rem; }
+
+/* Kotak ikon di section fitur — ukuran seragam pakai flexbox */
+.feature { width: 4rem; height: 4rem; display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+
+/*
+ * Satu set warna per tema. --bs-primary & --bs-primary-rgb dipakai Bootstrap;
+ * --hero-end: warna ujung gradient hero (fallback #0a58ca jika variabel tidak ada).
+ * Hanya satu blok yang "aktif" sesuai nilai data-color-theme pada <html>.
+ * Prefix `html` memperbesar spesifisitas agar mengalahkan :root / [data-bs-theme=light] Bootstrap.
+ */
+html[data-color-theme="blue"] { --bs-primary: #0d6efd; --bs-primary-rgb: 13, 110, 253; --hero-end: #0a58ca; }
+html[data-color-theme="purple"] { --bs-primary: #6f42c1; --bs-primary-rgb: 111, 66, 193; --hero-end: #5a32a3; }
+html[data-color-theme="green"] { --bs-primary: #198754; --bs-primary-rgb: 25, 135, 84; --hero-end: #146c43; }
+html[data-color-theme="red"] { --bs-primary: #dc3545; --bs-primary-rgb: 220, 53, 69; --hero-end: #b02a37; }
+html[data-color-theme="orange"] { --bs-primary: #fd7e14; --bs-primary-rgb: 253, 126, 20; --hero-end: #c35a0e; }
+html[data-color-theme="teal"] { --bs-primary: #20c997; --bs-primary-rgb: 32, 201, 151; --hero-end: #199d76; }
+
+/* Navbar & footer: pakai RGB tema (palet dropdown); tanpa ini bg-primary bisa tetap mengikuti biru default Bootstrap */
+.navbar.navbar-dark.bg-primary.fixed-top,
+.navbar.navbar-dark.bg-primary {
+    --bs-bg-opacity: 1;
+    background-color: rgba(var(--bs-primary-rgb), var(--bs-bg-opacity, 1)) !important;
+}
+footer.bg-primary {
+    background-color: var(--bs-primary) !important;
+}
+
+/*
+ * Navbar situs publik — bayangan halus, link pill hover/active, dropdown modern.
+ * Tambahkan class portal-site-navbar pada <nav> (index, about, blog, login, dll.).
+ */
+.portal-site-navbar {
+    box-shadow:
+        0 4px 24px rgba(0, 0, 0, 0.14),
+        0 1px 0 rgba(255, 255, 255, 0.14) inset;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+}
+.portal-site-navbar .navbar-brand {
+    font-weight: 700;
+    font-size: 1.125rem;
+    letter-spacing: -0.025em;
+    color: #fff !important;
+}
+.portal-site-navbar .portal-navbar-brand-icon {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1rem;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+.portal-site-navbar .navbar-nav .nav-link {
+    padding: 0.42rem 0.8rem;
+    margin: 0 0.06rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    font-size: 0.9375rem;
+    color: rgba(255, 255, 255, 0.88) !important;
+    transition: color 0.18s ease, background-color 0.18s ease;
+}
+.portal-site-navbar .navbar-nav .nav-link:hover,
+.portal-site-navbar .navbar-nav .nav-link:focus {
+    color: #fff !important;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+.portal-site-navbar .navbar-nav .nav-link.active {
+    color: #fff !important;
+    background-color: rgba(255, 255, 255, 0.24);
+    font-weight: 600;
+}
+.portal-site-navbar .navbar-nav .dropdown-toggle::after {
+    margin-left: 0.35em;
+    vertical-align: 0.12em;
+}
+.portal-site-navbar .navbar-nav .dropdown-menu {
+    margin-top: 0.45rem;
+    border: none;
+    border-radius: 0.65rem;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+    padding: 0.45rem;
+}
+.portal-site-navbar .navbar-nav .dropdown-item {
+    border-radius: 0.42rem;
+    padding: 0.42rem 0.9rem;
+    font-weight: 500;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.portal-site-navbar .navbar-nav .dropdown-item:hover,
+.portal-site-navbar .navbar-nav .dropdown-item:focus {
+    background-color: rgba(var(--bs-primary-rgb), 0.12);
+    color: var(--bs-primary);
+}
+.portal-site-navbar .navbar-toggler {
+    border-color: rgba(255, 255, 255, 0.4);
+}
+.portal-site-navbar .navbar-toggler:focus {
+    box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
+}
+.portal-site-navbar .btn-outline-light {
+    border-color: rgba(255, 255, 255, 0.55);
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+.portal-site-navbar .btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.95);
+    transform: translateY(-1px);
+}
+/* Kolom pencarian: gaya pill menyatu dengan warna nav */
+.portal-site-navbar #search-input {
+    border-radius: 2rem 0 0 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+.portal-site-navbar #search-input::placeholder {
+    color: rgba(255, 255, 255, 0.55);
+}
+.portal-site-navbar #search-input:focus {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.55);
+    color: #fff;
+    box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.18);
+}
+.portal-site-navbar form[role="search"] .btn-outline-light[type="submit"] {
+    border-radius: 0 2rem 2rem 0;
+    margin-left: -1px;
+    border-left-color: rgba(255, 255, 255, 0.35);
+    font-weight: 600;
+}
+.portal-site-navbar .btn-link.nav-link.text-white,
+.portal-site-navbar .btn-link.nav-link {
+    border-radius: 0.5rem;
+    opacity: 0.95;
+}
+.portal-site-navbar .btn-link.nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    opacity: 1;
+}
+
+/* Bulatan kecil di menu pilihan warna — class kedua (.blue, .purple, ...) menentukan isi warna */
+.color-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.color-dot.blue { background: #0d6efd; }
+.color-dot.purple { background: #6f42c1; }
+.color-dot.green { background: #198754; }
+.color-dot.red { background: #dc3545; }
+.color-dot.orange { background: #fd7e14; }
+.color-dot.teal { background: #20c997; }
+
+/* =============================================================================
+   BERANDA: strip breaking news, kartu widget, tombol kembali ke atas
+   ============================================================================= */
+
+.breaking-news { background: linear-gradient(90deg, var(--bs-primary) 0%, var(--hero-end, #0a58ca) 100%); color: white; font-size: 0.9rem; overflow: hidden; }
+.breaking-news .ticker-wrap { display: flex; align-items: center; padding: 0.4rem 0; }
+.breaking-news .ticker-label { background: rgba(0,0,0,0.2); padding: 0.25rem 0.75rem; white-space: nowrap; font-weight: 700; }
+.breaking-news .ticker-content { flex: 1; overflow: hidden; }
+.breaking-news .ticker-content a { color: white; text-decoration: none; margin-right: 1.5rem; }
+.breaking-news .ticker-content a:hover { text-decoration: underline; }
+
+/* Efek hover ringan: kartu naik sedikit (transform) */
+.widget-card { transition: transform 0.2s; }
+.widget-card:hover { transform: translateY(-2px); }
+
+/*
+ * Tombol floating: fixed = menempel ke viewport; .show di-toggle dari JS saat scroll.
+ * z-index 1050 umumnya di atas konten, di bawah modal Bootstrap penuh.
+ */
+#back-to-top { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 1050; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; background-color: var(--bs-primary) !important; border-color: var(--bs-primary) !important; }
+#back-to-top:hover { background-color: var(--hero-end, var(--bs-primary)) !important; border-color: var(--hero-end, var(--bs-primary)) !important; }
+#back-to-top.show { opacity: 1; visibility: visible; }
+
+/* =============================================================================
+   MODE GELAP: override latar kartu, link, breadcrumb (mendukung Bootstrap + custom)
+   ============================================================================= */
+
+html[data-bs-theme="dark"] header.bg-dark { background-color: #212529 !important; }
+html[data-bs-theme="dark"] .bg-light, html[data-bs-theme="dark"] .bg-white { background-color: #343a40 !important; }
+html[data-bs-theme="dark"] body, html[data-bs-theme="dark"] main, html[data-bs-theme="dark"] section { background-color: #212529 !important; }
+html[data-bs-theme="dark"] .card { background-color: #212529 !important; border-color: #495057 !important; }
+html[data-bs-theme="dark"] .list-group-item { background-color: #212529 !important; border-color: #495057 !important; color: #dee2e6 !important; }
+html[data-bs-theme="dark"] .link-dark { color: #dee2e6 !important; }
+/* Versi memakai variabel Bootstrap (lebih konsisten dengan tema BS resmi) */
+[data-bs-theme="dark"] .card { background-color: var(--bs-body-bg); border-color: var(--bs-border-color); }
+[data-bs-theme="dark"] .list-group-item { background-color: var(--bs-body-bg); border-color: var(--bs-border-color); color: var(--bs-body-color); }
+[data-bs-theme="dark"] .link-dark { color: var(--bs-body-color) !important; }
+
+/* Placeholder loading: gradient yang digeser pakai @keyframes */
+.skeleton { background: linear-gradient(90deg, var(--bs-secondary-bg) 25%, var(--bs-tertiary-bg) 50%, var(--bs-secondary-bg) 75%); background-size: 200% 100%; animation: skeleton 1.5s ease-in-out infinite; border-radius: 0.25rem; }
+@keyframes skeleton { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* =============================================================================
+   BREADCRUMB + HERO halaman dalam (Contact, Pricing, FAQ, Blog, Portfolio, Login)
+   ============================================================================= */
+
+[data-bs-theme="dark"] nav[aria-label="breadcrumb"].bg-light { background-color: rgba(33,37,41,0.9) !important; }
+nav[aria-label="breadcrumb"] { border-bottom: 1px solid rgba(0,0,0,0.06); }
+/* --bs-breadcrumb-divider: mengganti pemisah default "/" menjadi "›" */
+nav[aria-label="breadcrumb"] .breadcrumb { --bs-breadcrumb-divider: '›'; font-size: 0.9rem; align-items: center; }
+nav[aria-label="breadcrumb"] .breadcrumb-item a { color: var(--bs-primary); text-decoration: none; transition: color 0.2s, opacity 0.2s; display: inline-flex; align-items: center; gap: 0.25rem; }
+nav[aria-label="breadcrumb"] .breadcrumb-item a:hover { opacity: 0.85; text-decoration: underline; }
+nav[aria-label="breadcrumb"] .breadcrumb-item.active { color: var(--bs-body-color); font-weight: 600; }
+/* sibling selector A + B: pemisah sebelum item breadcrumb ke-2, ke-3, ... */
+nav[aria-label="breadcrumb"] .breadcrumb-item + .breadcrumb-item::before { color: var(--bs-secondary-color); opacity: 0.7; font-weight: 400; }
+[data-bs-theme="dark"] nav[aria-label="breadcrumb"] { border-bottom-color: rgba(255,255,255,0.08); }
+
+/* Gradient diagonal; rgba(var(--bs-primary-rgb), 0.92) memakai komponen RGB Bootstrap */
+.page-hero { background: linear-gradient(135deg, var(--bs-primary) 0%, rgba(var(--bs-primary-rgb), 0.92) 50%, var(--hero-end, #0a58ca) 100%); color: #fff; position: relative; overflow: hidden; }
+/* Lapisan cahaya halus di atas gradient — pointer-events: none agar tidak menghalangi klik */
+.page-hero::before { content: ''; position: absolute; top: -50%; right: -20%; width: 60%; height: 200%; background: radial-gradient(ellipse 80% 50% at 70% 20%, rgba(255,255,255,0.15) 0%, transparent 60%); pointer-events: none; }
+.section-badge { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--bs-primary); font-weight: 600; margin-bottom: 0.75rem; }
+
+/* Lingkaran dekoratif mengambang — nth-child memberi posisi & jeda animasi berbeda */
+.page-hero-dots { position: absolute; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none; overflow: hidden; }
+.page-hero-dots span { position: absolute; background: rgba(255,255,255,0.2); border-radius: 50%; animation: float-dot 8s ease-in-out infinite; }
+.page-hero-dots span:nth-child(1) { width: 60px; height: 60px; top: 20%; left: 10%; animation-delay: 0s; }
+.page-hero-dots span:nth-child(2) { width: 40px; height: 40px; top: 60%; right: 15%; animation-delay: 2s; }
+.page-hero-dots span:nth-child(3) { width: 30px; height: 30px; bottom: 25%; left: 20%; animation-delay: 4s; }
+.page-hero-dots span:nth-child(4) { width: 50px; height: 50px; top: 40%; right: 25%; animation-delay: 1s; }
+@keyframes float-dot { 0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; } 50% { transform: translate(10px, -15px) scale(1.1); opacity: 0.5; } }
+[data-bs-theme="dark"] .page-hero { background: linear-gradient(135deg, var(--bs-primary) 0%, rgba(var(--bs-primary-rgb), 0.9) 100%); }
+
+/* =============================================================================
+   HALAMAN ABOUT: hero khusus, gambar section, kartu tim
+   ============================================================================= */
+
+.about-hero { background: linear-gradient(135deg, var(--bs-primary) 0%, rgba(var(--bs-primary-rgb), 0.92) 50%, var(--hero-end, #0a58ca) 100%); color: #fff; position: relative; overflow: hidden; }
+.about-hero::before { content: ''; position: absolute; top: -50%; right: -20%; width: 60%; height: 200%; background: radial-gradient(ellipse 80% 50% at 70% 20%, rgba(255,255,255,0.15) 0%, transparent 60%); pointer-events: none; }
+.about-hero .btn-light:hover { background: rgba(255,255,255,0.9); color: var(--bs-primary); }
+.about-section-img { border-radius: 1rem; box-shadow: 0 10px 40px rgba(0,0,0,0.12); transition: transform 0.3s; overflow: hidden; }
+.about-section-img:hover { transform: translateY(-4px); }
+.about-section-img img { transition: transform 0.5s; }
+.about-section-img:hover img { transform: scale(1.03); }
+.team-card { transition: all 0.3s; border-radius: 1rem; padding: 2rem 1.5rem; }
+.team-card:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(0,0,0,0.12); }
+.team-card .rounded-circle { border: 4px solid var(--bs-border-color); box-shadow: 0 4px 15px rgba(0,0,0,0.08); transition: border-color 0.3s; }
+.team-card:hover .rounded-circle { border-color: var(--bs-primary); }
+[data-bs-theme="dark"] .about-hero { background: linear-gradient(135deg, var(--bs-primary) 0%, rgba(var(--bs-primary-rgb), 0.9) 100%); }
+[data-bs-theme="dark"] .about-section-img { box-shadow: 0 10px 40px rgba(0,0,0,0.4); }
+[data-bs-theme="dark"] .team-card { background: var(--bs-body-bg) !important; }
+
+/* =============================================================================
+   HALAMAN CONTACT: kartu info, form, peta
+   ============================================================================= */
+
+.contact-card { transition: all 0.3s; border-radius: 1.25rem; padding: 1.75rem; overflow: hidden; position: relative; }
+/* Garis atas gradient muncul penuh saat hover (::before + opacity) */
+.contact-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--bs-primary), var(--hero-end, var(--bs-primary))); opacity: 0; transition: opacity 0.3s; }
+.contact-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,0.12); }
+.contact-card:hover::before { opacity: 1; }
+.contact-card .feature { transition: transform 0.3s; }
+.contact-card:hover .feature { transform: scale(1.1); }
+.contact-form-card { border-top: 4px solid var(--bs-primary); }
+.contact-form-card .contact-form-icon { width: 3rem; height: 3rem; font-size: 1.2rem; }
+.contact-widget { border-radius: 1rem; transition: all 0.3s; min-height: 0; }
+.contact-widget:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+.contact-widget-icon { width: 2.25rem; height: 2.25rem; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 0.5rem; flex-shrink: 0; }
+/* Jarak antar kolom form Bootstrap */
+.contact-form-section .row { --bs-gutter-x: 1.25rem; --bs-gutter-y: 1.25rem; }
+.contact-form-card .form-control:focus { border-color: var(--bs-primary); box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.2); }
+.contact-form-card .form-control { border-radius: 0.75rem; }
+.contact-map { border-radius: 1.25rem; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,0.15); border: none; }
+.contact-map iframe { display: block; }
+
+/* =============================================================================
+   HALAMAN PRICING: kartu paket harga
+   ============================================================================= */
+
+.pricing-card { transition: all 0.3s; border-radius: 1rem; }
+.pricing-card:hover { transform: translateY(-6px); box-shadow: 0 15px 40px rgba(0,0,0,0.15); }
+.pricing-card.featured { border: 2px solid var(--bs-primary); }
+
+/* =============================================================================
+   HALAMAN FAQ: accordion Bootstrap + sidebar
+   ============================================================================= */
+
+.accordion-item { border-radius: 0.5rem !important; margin-bottom: 0.5rem; overflow: hidden; }
+/* :not(.collapsed) = tombol accordion dalam keadaan terbuka */
+.accordion-button:not(.collapsed) { background: var(--bs-primary); color: #fff; }
+.faq-sidebar { border-radius: 1rem; transition: all 0.3s; }
+.faq-sidebar:hover { box-shadow: 0 12px 30px rgba(0,0,0,0.1); }
+
+/* =============================================================================
+   HALAMAN BLOG: daftar artikel, sidebar, post tunggal, komentar
+   ============================================================================= */
+
+.blog-featured-card { border-radius: 1rem; overflow: hidden; transition: box-shadow 0.3s; }
+.blog-featured-card:hover { box-shadow: 0 15px 40px rgba(0,0,0,0.12); }
+.blog-card { border-radius: 1rem; transition: all 0.3s; overflow: hidden; }
+.blog-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.12); }
+.blog-sidebar { border-radius: 1rem; transition: box-shadow 0.3s; }
+.blog-sidebar:hover { box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+.post-figure img { border-radius: 1rem; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+.comment-card { border-radius: 1rem; overflow: hidden; }
+
+/* =============================================================================
+   HALAMAN PORTFOLIO: grid proyek, CTA, detail item
+   ============================================================================= */
+
+.portfolio-card { border-radius: 1rem; overflow: hidden; transition: all 0.3s; }
+.portfolio-card:hover { transform: translateY(-6px); box-shadow: 0 15px 40px rgba(0,0,0,0.15); }
+.portfolio-card img { transition: transform 0.4s; }
+.portfolio-card:hover img { transform: scale(1.05); }
+.cta-section { background: linear-gradient(135deg, var(--bs-primary) 0%, var(--hero-end, #0a58ca) 100%); color: #fff; border-radius: 1rem; }
+.portfolio-img { border-radius: 1rem; box-shadow: 0 10px 40px rgba(0,0,0,0.1); transition: transform 0.3s; }
+.portfolio-img:hover { transform: scale(1.02); }
+
+/* =============================================================================
+   HALAMAN LOGIN: kartu formulir
+   ============================================================================= */
+
+.login-card { border-radius: 1.25rem; box-shadow: 0 16px 48px rgba(0,0,0,0.1); border: none; overflow: hidden; }
+.login-card .card-header { background: linear-gradient(135deg, var(--bs-primary) 0%, var(--hero-end, #0a58ca) 100%); color: #fff; border: none; padding: 1.5rem; text-align: center; }
+.login-card .form-control { border-radius: 0.75rem; padding: 0.75rem 1rem; }
+.login-card .form-control:focus { border-color: var(--bs-primary); box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.2); }
+.login-card .btn-primary { border-radius: 0.75rem; padding: 0.75rem; font-weight: 600; }
+.login-card .input-group-text { border-radius: 0.75rem 0 0 0.75rem; background: var(--bs-tertiary-bg); border-color: var(--bs-border-color); }
+.login-card .form-floating .form-control { border-radius: 0.75rem; }
